@@ -108,4 +108,3 @@ Projekt `b4c-bestellcheck-hs26`, Region Zürich (`europe-west6`), Education-Guth
 - **Bestellformel (R13):** bewusst offen, ein echter Inhaber entscheidet (05 §6.3).
 - **Workflows Invoker nur für Inhaber und Stellvertretung:** beschlossen. Umsetzung, sobald die Konten der beiden Rollen benannt sind (05 §4.2).
 - **Zweiter Alarmkanal für die Stellvertretung:** beschlossen, die Adresse fehlt noch.
-- **Vom Team einzutragen:** «Durchgesehen von» unter der Befundtabelle in 05 §5.3.

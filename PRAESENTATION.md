@@ -138,7 +138,7 @@
 - Prüfraster: 5 Säulen (Ownership, Policies, Quality & Trust, Transparency, Compliance) · Lineage, Explainability, Auditability
 - Ergebnis: 8 Befunde, 2 hoch · stark: Quality & Trust, Lineage · **am schwächsten: Ownership**
 - Stand 29.11.: 5 erledigt · 1 teilweise · 2 offen (Formel bewusst, Konten)
-- Befundtabelle mit Zeile «Durchgesehen von: ______» (aus `05-governance.md` §5.3)
+- Befundtabelle (aus `05-governance.md` §5.3)
 - Menschliche Verantwortung: System bestellt nie selbst · Inhaber übersteuert jede Menge · Rückfall: Bestellblatt von Hand
 - Offene Governance-Entscheidung: **Bestellformel (R13)**: ohne Vorwarnung oft 0, obwohl 280 Snacks pro Woche verkauft werden
 

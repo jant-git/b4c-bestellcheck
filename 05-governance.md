@@ -310,8 +310,6 @@ Das Sprachmodell im Ausblick liefe über die **EU-Multiregion** (02 §8). Daten 
 | **B7** | Das Protokoll ist nicht manipulationssicher: Beide Programmkonten hatten Data Editor auf dem ganzen Projekt, der Projekt-Owner hat alle Rechte. Audit Logs waren nicht geprüft | mittel | ANLEITUNG A, 4.4 | Data Editor nur noch auf dem Dataset; Audit Logs geprüft; Projekt-Owner als Restrisiko akzeptiert | Data Engineering | ✓ |
 | **B8** | Rohdaten ohne Löschregel: `roh_*` wächst um rund 160 Zeilen pro Lauf. «Nach 13 Monaten löschen» stand nur als Möglichkeit (04 §8), ohne Zuständigen | tief | 04 §8 | RACI-Zeile «Löschung»; Regel 13 Monate, von Hand (0.2) | Inhaber, Data Engineering | ✓ |
 
-Durchgesehen von: ______ (Person/Rolle), Datum: ______
-
 **Fazit des Reviews:** Technik und Lineage sind belastbar. Schwach war die Ownership: Die zentrale Kennzahl, die Schwellen und die Freigabe-Rolle hatten keinen bestätigten, technisch gebundenen Verantwortlichen.
 **Stand nach der Umsetzung (29.11.2026):** 5 Befunde erledigt (B3, B4, B5, B7, B8), B6 bis auf den zweiten Alarmkanal. Offen bleiben B1 (bewusst, Abschnitt 6.3) und B2 (wartet auf die Konten von Inhaber und Stellvertretung).
 

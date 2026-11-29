@@ -18,7 +18,7 @@ Der Bestell-Check **rechnet und warnt automatisch**, **bereitet** Reserve und Be
 **Warum nicht mehr Automatisierung:**
 1. **Die Entscheidregel des Briefs ist nicht entscheidbar.** S6 gilt nur, wenn der Lieferant in 2 von 3 Fällen mindestens 1 Woche vorher warnt. Die Daten enthalten 2 Vorwarnungen, eine mit 14 Tagen und eine mit 1 Tag Vorlauf. Das ergibt «zu wenig Fälle». Das MVP wendet S6 trotzdem an, ohne die Regel zu prüfen.
 2. **S6 verdoppelt das Soll.** Eine falsche oder gefälschte Vorwarnung erzeugt sofort Überbestand und Verderb (H3).
-3. **Die Schwellen sind Annahmen** (2 von 4, 2 von 8, 3 %, Obergrenze), vom Inhaber noch nicht bestätigt.
+3. **Die Schwellen sind Annahmen** (2 von 4, 2 von 8, 3 %, Obergrenze), am 29.11.2026 nur vorläufig bestätigt, bis zum 4-Wochen-Test mit echten Daten (05-governance.md §0.2).
 4. **Die Daten sind synthetisch.** Ob die Regeln in der Praxis stimmen, ist nicht gezeigt.
 5. **Die Bestellformel ist offen.** IR-03 (Soll − Bestand − unterwegs) deckt nur die Lücke zur Reserve, nicht den Absatz bis zur nächsten Lieferung (siehe 03-risiken.md, R13).
 

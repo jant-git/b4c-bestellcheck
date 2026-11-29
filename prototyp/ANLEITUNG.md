@@ -42,16 +42,19 @@ bq mk --location=$R --project_id=$P --dataset b4c_bestellcheck
 # 3 Service-Accounts (Least Privilege)
 gcloud iam service-accounts create b4c-job-sa --display-name="B4C Wochenlauf (Job)" --project=$P
 gcloud iam service-accounts create b4c-workflow-sa --display-name="B4C Bestellcheck (Workflow)" --project=$P
-#   Job: BigQuery lesen/schreiben, Bucket nur lesen
-gcloud projects add-iam-policy-binding $P --member="serviceAccount:b4c-job-sa@$P.iam.gserviceaccount.com" --role="roles/bigquery.dataEditor"
+#   Job: BigQuery lesen/schreiben (nur im Dataset, siehe 3b), Bucket nur lesen
 gcloud projects add-iam-policy-binding $P --member="serviceAccount:b4c-job-sa@$P.iam.gserviceaccount.com" --role="roles/bigquery.jobUser"
 gcloud storage buckets add-iam-policy-binding gs://$P-daten --member="serviceAccount:b4c-job-sa@$P.iam.gserviceaccount.com" --role="roles/storage.objectViewer"
-#   Workflow: Schranke und Anfrage in BigQuery, Logs schreiben, Job-Status lesen
-gcloud projects add-iam-policy-binding $P --member="serviceAccount:b4c-workflow-sa@$P.iam.gserviceaccount.com" --role="roles/bigquery.dataEditor"
+#   Workflow: Schranke und Anfrage in BigQuery (nur im Dataset, siehe 3b), Logs schreiben, Job-Status lesen
 gcloud projects add-iam-policy-binding $P --member="serviceAccount:b4c-workflow-sa@$P.iam.gserviceaccount.com" --role="roles/bigquery.jobUser"
 gcloud projects add-iam-policy-binding $P --member="serviceAccount:b4c-workflow-sa@$P.iam.gserviceaccount.com" --role="roles/logging.logWriter"
 gcloud projects add-iam-policy-binding $P --member="serviceAccount:b4c-workflow-sa@$P.iam.gserviceaccount.com" --role="roles/run.viewer"
 #   Build: Das Compute-Standardkonto (Editor) baut. Die Rolle run.builder aus Lektion 1 war hier nicht nötig.
+# 3b Schreibrecht nur auf dem Dataset (seit 29.11.2026, vorher auf dem Projekt): Zugriffsliste lesen,
+#    je einen Eintrag {"role":"WRITER","userByEmail":"<konto>@$P.iam.gserviceaccount.com"} für beide Konten
+#    in "access" ergänzen, zurückschreiben
+bq show --format=prettyjson $P:b4c_bestellcheck > ds.json      # danach ds.json ergänzen
+bq update --source ds.json $P:b4c_bestellcheck
 
 # 4 Job bauen und anlegen (Pfad relativ zum Repo-Hauptordner)
 gcloud artifacts repositories create cloud-run-source-deploy --repository-format=docker --location=$R --project=$P
@@ -81,9 +84,10 @@ curl -X POST "https://monitoring.googleapis.com/v3/projects/$P/alertPolicies" \
   --data-binary @richtlinie.json
 ```
 Angelegt: Kanal `B4C Alarm` (ID 17558113069386582374), Richtlinie `b4c-bestellcheck fehlgeschlagen`
-(ID 12156258945515208134). **Nur beschrieben, nicht angelegt:** die Hinweis-Mail `alarm-hinweis.yaml`
-(«Freigabe nötig», Eskalation). Diese Hinweise stehen als `b4c_ereignis` in Cloud Logging, und
-`freigeben.py --zeigen` zeigt die offene Anfrage.
+(ID 12156258945515208134). **Seit 29.11.2026 angelegt:** die Hinweis-Mail `alarm-hinweis.yaml`
+(«Freigabe nötig», Eskalation), Richtlinie `b4c-bestellcheck Freigabe oder Eskalation` (ID 2069474367753010941),
+gleich angelegt wie Schritt 2, an denselben Kanal. Sie liest die Ereignisse `b4c_ereignis` in Cloud Logging;
+die offene Anfrage zeigt `freigeben.py --zeigen`.
 
 ## B2 Zugang für Teammitglieder (pro Person, ZHAW-Konto)
 
@@ -134,6 +138,7 @@ Seit SW11 nicht mehr beschrieben und nur noch Altbestand aus SW10 (einzeln lösc
 gcloud scheduler jobs delete b4c-montag --location=$R --project=$P
 # Alarm (REST): Richtlinie zuerst, dann den Kanal
 curl -X DELETE "https://monitoring.googleapis.com/v3/projects/$P/alertPolicies/12156258945515208134" -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "x-goog-user-project: $P"
+curl -X DELETE "https://monitoring.googleapis.com/v3/projects/$P/alertPolicies/2069474367753010941" -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "x-goog-user-project: $P"
 curl -X DELETE "https://monitoring.googleapis.com/v3/projects/$P/notificationChannels/17558113069386582374" -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "x-goog-user-project: $P"
 gcloud projects remove-iam-policy-binding $P --member="serviceAccount:b4c-workflow-sa@$P.iam.gserviceaccount.com" --role="roles/workflows.invoker"
 gcloud workflows delete b4c-bestellcheck --location=$R --project=$P

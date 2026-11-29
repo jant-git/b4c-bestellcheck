@@ -87,7 +87,7 @@ Blau: automatisiert · Gelb: vorbereitet · Grün: Mensch entscheidet oder hande
 | BigQuery | Dataset `b4c_bestellcheck` (europe-west6) | Rohdaten pro Lauf (`roh_*`), Stufe 1 (`stg_*`), Sternschema, Prüfungen, Entwurf, Protokoll | – |
 | Workflows | `b4c-bestellcheck` | Reihenfolge, Qualitätsschranke, Freigabe per Callback, Fristen, Eskalation | 4 → 3 |
 | Cloud Scheduler | `b4c-montag` | Start Montag 07:30 · **seit SW11 angelegt**, startet als `b4c-workflow-sa` | 4 |
-| Cloud Logging + Monitoring | 1 Alarmrichtlinie, 1 E-Mail-Kanal | **Fehlschlag-Alarm seit SW11 angelegt.** Hinweis «Freigabe nötig» oder Eskalation: beschrieben, nicht angelegt (`alarm-hinweis.yaml`); im Prototyp stehen die Hinweise im Log (`b4c_ereignis`), die Anfrage zeigt `freigeben.py --zeigen` | 4 |
+| Cloud Logging + Monitoring | 2 Alarmrichtlinien, 1 E-Mail-Kanal | **Fehlschlag-Alarm seit SW11 angelegt.** Hinweis «Freigabe nötig» oder Eskalation **seit 29.11.2026 angelegt** (`alarm-hinweis.yaml`, liest `b4c_ereignis` im Log); die Anfrage zeigt `freigeben.py --zeigen` | 4 |
 | IAM | `b4c-job-sa`, `b4c-workflow-sa` (kein eigenes Konto für den Scheduler) | Least Privilege; wer freigeben darf (Rolle Workflows Invoker) | – |
 | Cloud Build, Artifact Registry | Repo `cloud-run-source-deploy` | Container für den Job bauen | – |
 | Lokal | `freigeben.py` (gcloud, bq) | Mensch sieht den Entwurf und gibt frei | Mensch |
@@ -102,7 +102,7 @@ Blau: automatisiert · Gelb: vorbereitet · Grün: Mensch entscheidet oder hande
 | `freigabe_protokoll` | **wer** (Rolle, Konto), **wann** (Zeitpunkt), **was** (Vorschlag, freigegebene Menge, Status, Kommentar), Phase | Nachweis, Auswertung «durchklicken» |
 | `bestellmail_entwurf` | Text der Bestellung, `versendet = false` | Mensch, der bestellt |
 | `qualitaet_lauf`, `meta_bereinigung` | Prüfungen Q01–Q14 pro Lauf, Bereinigungsregeln mit betroffenen Zeilen (bis SW10: `meta_lineage`) | Team, Fehlersuche |
-| E-Mails | Fehlschlag: **seit SW11 angelegt**. «Freigabe nötig» und Eskalation: nicht angelegt, dieselben Ereignisse stehen als `b4c_ereignis` in Cloud Logging | Inhaber |
+| E-Mails | Fehlschlag: **seit SW11 angelegt**. «Freigabe nötig» und Eskalation: **seit 29.11.2026 angelegt** | Inhaber |
 
 ## 6 Freigaben
 

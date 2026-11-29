@@ -64,3 +64,43 @@ ORDER BY produkt;
 SELECT SUBSTR(lauf_id, 1, 8) AS lauf, tabelle, regel, betroffene_zeilen
 FROM `b4c-bestellcheck-hs26.b4c_bestellcheck.meta_bereinigung`
 ORDER BY tabelle, regel;
+
+-- ============================================================ ab Governance (Episode 22): Monitoring der Verantwortung
+-- 10 Freigaben aus Gewohnheit (R10): pro Lauf und Rolle, wie viele Zeilen unverändert freigegeben wurden
+--    und wie viele Minuten zwischen Anfrage und Antwort lagen. Hoher Anteil unverändert in kurzer Zeit → Stichprobe.
+SELECT SUBSTR(p.lauf_id, 1, 8) AS lauf, IFNULL(p.rolle, '(niemand)') AS rolle, COUNT(*) AS zeilen,
+       COUNTIF(p.status = 'freigegeben') AS unveraendert,
+       COUNTIF(p.status = 'geändert freigegeben') AS geaendert,
+       ROUND(100 * SAFE_DIVIDE(COUNTIF(p.status = 'freigegeben'),
+             COUNTIF(p.status IN ('freigegeben', 'geändert freigegeben')))) AS anteil_unveraendert_prozent,
+       ROUND(TIMESTAMP_DIFF(MIN(p.zeitpunkt), MIN(a.erstellt_um), SECOND) / 60, 1) AS minuten_bis_antwort
+FROM `b4c-bestellcheck-hs26.b4c_bestellcheck.freigabe_protokoll` p
+LEFT JOIN (SELECT lauf_id, MIN(erstellt_um) AS erstellt_um
+           FROM `b4c-bestellcheck-hs26.b4c_bestellcheck.freigabe_anfrage` GROUP BY lauf_id) a USING (lauf_id)
+GROUP BY lauf, rolle
+ORDER BY MIN(p.zeitpunkt);
+
+-- 11 Fehlalarme (R01): Kam die angekündigte Störung? Lieferungen, die im Störungszeitraum fällig waren.
+--    Alle pünktlich und vollständig → «Fehlalarm?»: dann Ladder für S6 eine Stufe zurück (Inhaber entscheidet).
+SELECT v.vorwarnung_id, v.angekuendigt_am, v.stoerung_von, v.stoerung_bis, v.vorlauf_tage,
+       COUNT(l.lieferschein) AS lieferungen_im_zeitraum,
+       COUNTIF(l.verspaetung_tage > 0 OR NOT l.vollstaendig) AS gestoert,
+       CASE WHEN COUNT(l.lieferschein) = 0 THEN 'noch nicht beurteilbar'
+            WHEN COUNTIF(l.verspaetung_tage > 0 OR NOT l.vollstaendig) = 0 THEN 'Fehlalarm?'
+            ELSE 'Störung eingetreten' END AS urteil
+FROM `b4c-bestellcheck-hs26.b4c_bestellcheck.fakt_vorwarnung` v
+LEFT JOIN `b4c-bestellcheck-hs26.b4c_bestellcheck.fakt_lieferung` l
+  ON l.zugesagt_am BETWEEN v.stoerung_von AND v.stoerung_bis
+GROUP BY v.vorwarnung_id, v.angekuendigt_am, v.stoerung_von, v.stoerung_bis, v.vorlauf_tage
+ORDER BY v.angekuendigt_am;
+
+-- 12 Alarmmüdigkeit (R07): pro Stichtag (letzter Lauf), bei wie vielen Produkten S4 aktiv war.
+--    4 Wochen hintereinander aktiv ohne Reaktion → S4 nur noch anzeigen (Ladder Stufe 1).
+WITH letzte AS (
+  SELECT stichtag, ARRAY_AGG(lauf_id ORDER BY erstellt_um DESC LIMIT 1)[OFFSET(0)] AS lauf_id
+  FROM `b4c-bestellcheck-hs26.b4c_bestellcheck.bestellentwurf` GROUP BY stichtag)
+SELECT b.stichtag, COUNTIF(b.s4) AS produkte_mit_s4, COUNT(*) AS produkte
+FROM `b4c-bestellcheck-hs26.b4c_bestellcheck.bestellentwurf` b
+JOIN letzte USING (stichtag, lauf_id)
+GROUP BY b.stichtag
+ORDER BY b.stichtag;

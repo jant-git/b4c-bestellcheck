@@ -5,8 +5,9 @@ combiner: OR
 documentation:
   mimeType: text/markdown
   content: >-
-    Der Wochenlauf B4C ist fehlgeschlagen; es gibt KEINEN Bestellentwurf. Rückfall: Stellvertretung zählt den
-    Bestand und bestellt nach Bestellblatt von Hand (Formel Soll − Bestand − unterwegs). Ursache in Console → Workflows →
+    Der Wochenlauf B4C ist fehlgeschlagen; es gibt KEINEN Bestellentwurf. Diese Mail geht an den Inhaber.
+    Rückfall: Der Inhaber (oder in seiner Abwesenheit die Stellvertretung) zählt den Bestand und bestellt nach
+    Bestellblatt von Hand (Formel Soll − Bestand − unterwegs; Formel noch offen, siehe R13). Ursache in Console → Workflows →
     b4c-bestellcheck → Executions (bei geschlossener Schranke steht dort, welche Prüfung Q01–Q07 oder welches
     dbt-Modell FEHLER hat; alle Prüfungen des Laufs in BigQuery, Tabelle qualitaet_lauf, Abfrage 6 in abfragen.sql).
     Daten im Prototyp synthetisch.

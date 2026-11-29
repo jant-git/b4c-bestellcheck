@@ -1,169 +1,189 @@
-# Präsentation Kleinklasse · Bestell-Check B4C mit Freigabe
+# Präsentation · Governance-Konzept Bestell-Check B4C
 
-> **SW11 (25./26.11.2026): Teil 0** unten, Grundlage [`04-data-engineering.md`](04-data-engineering.md).
-> SW10 (Automation): **Teil 1** Kurzfassung, **Teil 2** Folienplan, **Teil 3** Live-Demo, **Teil 4** Zahlen, **Teil 5** Fragen.
-> **Alle Daten sind synthetisch, B4C ist fiktiv.** Das gehört sichtbar auf die Titelfolie und in die Fusszeile.
+> **Thema:** Operations- und Governance-Konzept mit Monitoring und Verantwortlichkeiten. Grundlage: [`05-governance.md`](05-governance.md).
+> **Folien:** [`praesentation/B4C Governance 2026-11-29.pptx`](praesentation/) (Sprechtext in den Notizen, gleicher Stil wie SW11).
+> **Dauer:** höchstens 10 Minuten bei 120 Wörtern pro Minute, also höchstens 1200 gesprochene Wörter. **Keine Demo**: gezeigt werden nur Tabellen und Dateien, die es schon gibt.
+> **B4C ist fiktiv, alle Daten sind synthetisch.** Das gehört auf die Titelfolie und in die Fusszeile.
+> **KI-Einsatz:** Diese Vorlage wurde mit Hilfe von KI (Claude) erstellt und soll vom Team geprüft werden, bevor wir sie vortragen.
+
+## Besetzung
+
+5 Personen auf die vier Rollen der Präsentation aus Woche 11. **Die Projektleitung ist doppelt besetzt.** Person 1 steuert, Person 5 übernimmt die unabhängige Kontrolle (Vorschlag für die fehlende Rolle Risk/Compliance, 05-governance.md Abschnitt 0). Wer welche Nummer ist, legt das Team fest.
+
+| Abschnitt | Thema | Sprecher | Auftragspunkt |
+|---|---|---|---|
+| 1 | Wer entscheidet? Operating Model | Person 1 (Projektleitung) | 1 |
+| 2 | RACI und Schwellen | Person 2 (Domänenexpertise) | 2, 3 |
+| 3 | Rhythmus, Prüfungen, Monitoring, Eskalation | Person 3 (Data Engineering) | 3 |
+| 4 | Zugriff, Nachvollziehbarkeit, Datenschutz | Person 4 (Analyse/BI) | 4 |
+| 5 | KI-gestütztes Red-Team-Review, Fallback, offene Entscheidung | Person 5 (Projektleitung, Kontrolle) | 5, 6 |
 
 ---
 
-## Teil 0 · SW11 Data Engineering (etwa 5–7 Minuten)
+## Abschnitt 1 · Wer entscheidet? Unser Operating Model
 
-### Drei Kernaussagen
-1. **Transformation:** Die Bereinigung R1–R5 ist jetzt SQL in zwei Stufen (dbt) statt ein Python-Skript. Jede Stufe ist in BigQuery eine eigene Tabelle, jede Regel eine lesbare Datei.
-2. **Automatisierte Prüfungen:** 14 Prüfungen nach jedem Bau, 3 neu aus unserem Anforderungskatalog (IR-01, IR-05, Plausibilität). Ein FEHLER stoppt den Lauf vor dem Entwurf und schickt eine E-Mail.
-3. **Wiederholbarkeit:** Jeden Montag 07:30 von selbst; jeder Lauf hat seine eigene Kopie der Rohdaten; gleiche Daten ergeben nachweislich dasselbe Ergebnis wie vor dem Umbau.
+**Sprecher:** Person 1 (Projektleitung)
 
-### Folienplan
+**Folie:**
+- Titel: «Bestell-Check B4C: Wer entscheidet, wer kontrolliert, wer greift ein?» · «B4C fiktiv, Daten synthetisch» · «Unterlagen mit Hilfe von KI erstellt»
+- Kontrollzyklus als Kreis: Define → Approve → Monitor → Respond
+- je Phase: wer verantwortet, welches Artefakt es schon gibt (`beschreibung.yml`, `regeln.py`, `freigabe_protokoll`, `qualitaet_lauf`, Alarm, Rückfalltabelle)
+- Trennung: Inhaber verantwortet · Team baut und betreibt · Person 5 kontrolliert
 
-| # | Folie | Inhalt | Quelle | Sagen | Rolle (Vorschlag) |
-|---|---|---|---|---|---|
-| 1 | **Titel** | «Bestell-Check B4C: vom Prototyp zur verlässlichen Datenpipeline» · Auftrag SW11 · «Daten synthetisch» | – | – | Projektleitung |
-| 2 | **Vorher / nachher** | Tabelle mit 6 Zeilen | `04` Abschnitt 2 | «Gleiche Fragen, gleiche Regeln, aber jetzt nachvollziehbar, geprüft und jede Woche von selbst.» | Projektleitung |
-| 3 | **Transformation** | Diagramm (Mermaid in `04` Abschnitt 2), Stufen-Tabelle, R1–R5 → Datei | `04` Abschnitt 3 | «dbt bereitet auf, `regeln.py` entscheidet. Das Sternschema ist dasselbe wie vorher, Zeile für Zeile.» | Data Engineering |
-| 4 | **Prüfungen** | Q01–Q14, Q12–Q14 hervorgehoben, FEHLER vs. WARNUNG | `04` Abschnitt 4 | «Neu prüfen wir nicht nur Technik, sondern auch unsere eigenen Akzeptanzkriterien aus dem Anforderungskatalog.» | Domänenexpertise |
-| 5 | **Schranke und Alarm in Aktion** | Fehllauf Stichtag 23.11. → «FEHLER in: Q06» → E-Mail; erster Testlauf → Schranke stoppt wegen unserer eigenen Kostenbremse | `04` Abschnitt 6 | «Lieber kein Entwurf als ein falscher. Und die Schranke fängt auch unsere eigenen Fehler.» | Data Engineering |
-| 6 | **Wiederholbarkeit** | Cloud Scheduler Mo 07:30 · Rohdaten-Kopie pro Lauf · Abfrage 8: 4 Läufe, 1 Ergebnis | `04` Abschnitte 5–6 | «Jeder Entwurf lässt sich auf seine Daten zurückführen und nachrechnen.» | Analyse / BI |
-| 7 | **Grenzen und Ausblick** | 2 Fassungen der Bereinigung (lokal / Cloud), Rohdaten wachsen, Hinweis-Mail nur beschrieben · Ausblick: Formular statt CSV, Kassendaten | `04` Abschnitt 8 | «Bewusst klein: kein neues Konto, kein neuer Speicher, Rappen pro Lauf.» | Projektleitung |
+**Quelle:** `05-governance.md` Abschnitte 0 und 1.2
 
-### Demo (2 Minuten, alles schon gelaufen, nichts muss live klappen)
-Mit Live-Freigabe: Ablauf und Befehle in [`SHOWCASE.md`](SHOWCASE.md), Teil C.
+**Sprechtext:**
 
-1. **Workflows → b4c-bestellcheck → Ausführungen** → Lauf `8b475b8b…` (erfolgreich): Grafik mit dem neuen Schritt `transformieren`.
-2. Fehllauf `27260af6…` (fehlgeschlagen): Fehlermeldung «Qualitätsschranke geschlossen … FEHLER in: Q06».
-3. **Cloud Run → Jobs → b4c-wochenlauf** → Ausführung `transformieren` → Logs: dbt baut Tabelle für Tabelle und meldet PASS/WARN.
-4. **BigQuery**, Abfrage 6 (Prüfungen) und Abfrage 8 (gleiches Ergebnis über 4 Läufe).
-5. **Monitoring → Alerting** (Vorfall) und die erhaltene E-Mail; **Cloud Scheduler** `b4c-montag`.
+> Guten Tag. Letzte Woche haben wir gezeigt, dass unser Bestell-Check technisch läuft. Jeden Montag um halb acht lädt er die Daten, prüft sie und rechnet einen Bestellvorschlag. Heute geht es um eine andere Frage: Dürfen wir ihn betreiben, und wer ist verantwortlich? Kurz gesagt: Wer entscheidet, wer kontrolliert, wer überwacht und wer greift ein?
+>
+> Zwei Hinweise vorweg. B4C ist fiktiv, alle Daten sind synthetisch. Und unsere Unterlagen sind mit Hilfe von KI entstanden, und wir prüfen sie als Team.
+>
+> Unser Operating Model folgt dem Kontrollzyklus mit vier Phasen. Für jede Phase haben wir notiert, wer verantwortlich ist und welche Datei oder Tabelle es belegt. Define: Der Inhaber legt Zweck, Begriffe und Schwellen fest. Die Begriffe stehen schon als Beschreibung bei den Spalten in BigQuery, die Schwellen oben im Regelcode. Approve: Jede Bestellmenge gibt ein Mensch frei, zuerst der Inhaber bis neun Uhr, dann die Stellvertretung bis elf. Monitor: Bei jedem Lauf laufen vierzehn Prüfungen, das Ergebnis steht in einer eigenen Tabelle, und scheitert ein Lauf, kommt eine E-Mail. Respond: Dann gilt der Rückfall: Bestand zählen und von Hand bestellen.
+>
+> Wichtig ist uns die Trennung von drei Dingen. Der Inhaber trägt die fachliche Verantwortung. Das Team baut und betreibt. Und eine zweite Person der Projektleitung, Person 5, kontrolliert unabhängig, weil sie weder Regeln schreibt noch baut. Wie die Rollen im Detail verteilt sind, zeigt jetzt Person 2.
 
-Fallback: vor der Präsentation Screenshots von 1–5 machen und als Backup-Folien anhängen.
+**Wortzahl:** 226 Wörter · ca. 1.9 Minuten
 
-### Erwartbare Fragen (SW11)
+---
 
-| Frage | Antwort |
+## Abschnitt 2 · RACI und Schwellen: wer legt fest, wer entscheidet
+
+**Sprecher:** Person 2 (Domänenexpertise)
+
+**Folie:**
+- RACI-Tabelle (aus `05-governance.md` §2): 7 Aktivitäten × 6 Rollen, A hervorgehoben
+- Kasten: «Inhaber in 6 von 7 Zeilen A → Engpass, darum Stellvertretung festgelegt (Schichtleitung an der Theke)»
+- Schwellen-Beispiele: Verderb > 3 % · 2 von 4 Wochen ausverkauft · Vorwarnung ≥ 7 Tage · Obergrenze 1 Wochen-Plan-Absatz
+- «Schwellen sind Annahmen (R08), am 29.11. in der Rolle des Inhabers vorläufig bestätigt, bis zum 4-Wochen-Test»
+- Decision Right: Inhaber legt fest · Fachseite schlägt vor · Data Engineering ändert den Code · Bestätigung im Git-Verlauf
+
+**Quelle:** `05-governance.md` Abschnitte 2 und 3.3; `03-risiken.md` R08
+
+**Sprechtext:**
+
+> Danke. Ich vertrete die Fachseite, also Regeln und Begriffe. Unsere RACI-Matrix hat sieben Zeilen, von der Definition der Kennzahlen bis zur Löschung alter Rohdaten. RACI heisst: R macht die Arbeit, A trägt die Verantwortung, C wird vorher gefragt, I wird informiert. Pro Zeile gibt es genau ein A.
+>
+> Der Inhaber ist in sechs von sieben Zeilen A: bei Kennzahlen, Zugriff, Bestellfreigabe, Schwellen, Vorfällen und Löschung. Nur bei einer reinen Code-Änderung ist die Projektleitung A, solange das Ergebnis gleich bleibt. Für einen Kleinbetrieb ist das richtig, aber der Inhaber wird so zum Engpass. Deshalb haben wir eine Stellvertretung festgelegt: die Schichtleitung an der Theke.
+>
+> Zu den Schwellen. Beispiele sind: Verderb über drei Prozent, in zwei von vier Wochen ausverkauft, Vorwarnung mindestens sieben Tage vorher. Alle sind Annahmen aus Brief, Katalog und Modell. Weil B4C fiktiv ist, haben wir sie am 29. November in der Rolle des Inhabers vorläufig bestätigt, bis zu einem Test mit vier Wochen echter Daten. Grundsätzlich gilt: Der Inhaber bestimmt jede Schwelle. Wir von der Fachseite schlagen sie mit Begründung vor, Data Engineering ändert den Code, und jede Änderung steht mit Datum im Git-Verlauf. Höher automatisiert wird erst mit echten Daten.
+>
+> Und wer entscheidet, wenn eine Schwelle verletzt ist? Bei einem Hinweis, etwa zu viel Verderb, der Inhaber beim Freigeben. Bei einer roten Zeile, also einer zu späten Vorwarnung oder einer Menge über der Obergrenze, nur der Inhaber. Wie das technisch überwacht wird, erklärt Person 3.
+
+**Wortzahl:** 238 Wörter · ca. 2.0 Minuten
+
+---
+
+## Abschnitt 3 · Rhythmus, Prüfungen, Monitoring, Eskalation
+
+**Sprecher:** Person 3 (Data Engineering)
+
+**Folie:**
+- Rhythmus: Mo 07:30 Lauf · bis 09:00 Inhaber · bis 11:00 Stellvertretung
+- Prüfungen: Q01–Q07 FEHLER → Schranke zu, kein Entwurf, E-Mail · Q08–Q14 WARNUNG → Ampel (Tabelle `qualitaet_lauf`)
+- Eskalationsstufen Freigabe: Inhaber → Stellvertretung → nichts bestellt
+- Eskalationsstufen Fehlschlag: Schranke → Alarm an Inhaber → Rückfall von Hand + Ursache beheben → **neu:** 2 Fehlschläge in Folge → Zeitplan pausieren
+- Aus dem Review: Mail «Freigabe nötig» fehlte → seit 29.11. angelegt ✓ · 2 Schwellen doppelt (Python und SQL) → immer beide ändern
+
+**Quelle:** `05-governance.md` Abschnitte 3.1, 3.2, 3.4, 3.5; `04-data-engineering.md` §4, §6, §8
+
+**Sprechtext:**
+
+> Ich habe die Pipeline gebaut und betreue sie. Der Rhythmus ist fest: Jeden Montag um halb acht startet Cloud Scheduler den Lauf, auch wenn niemand daran denkt.
+>
+> Bei jedem Lauf prüfen vierzehn Prüfungen die Daten. Sieben davon sind FEHLER, zum Beispiel, wenn der Bestand am Stichtag fehlt. Dann schliesst die Schranke, es entsteht kein Entwurf, und eine E-Mail geht raus. Das haben wir mit einem absichtlichen Fehllauf getestet. Die anderen sieben sind WARNUNGEN. Der Entwurf entsteht, und die Ampel zeigt den Mangel.
+>
+> Die Eskalation hat Stufen. Beim Freigeben ist zuerst der Inhaber dran, bis neun Uhr, dann die Stellvertretung bis elf. Antwortet niemand, wird nichts bestellt, und das steht im Protokoll. Scheitert der Lauf, stoppt die Schranke von selbst. Der Inhaber bekommt den Alarm, die Stellvertretung zählt und bestellt von Hand, und ich suche die Ursache und starte neu. Neu gibt es eine dritte Stufe: Scheitert der Lauf zweimal hintereinander, entscheidet die Projektleitung mit dem Inhaber, den Zeitplan zu pausieren.
+>
+> Unser Review hat zwei Lücken gefunden. Erstens versprachen unsere älteren Dokumente dem Inhaber eine Mail, wenn eine Freigabe wartet. Gebaut war aber nur der Alarm bei einem Fehlschlag. Diese zweite Mail ist jetzt angelegt. Zweitens stehen zwei Schwellen doppelt, im Python-Code und im SQL. Wer eine ändert, ändert beide und lässt danach den Zahlenvergleich laufen.
+
+**Wortzahl:** 215 Wörter · ca. 1.8 Minuten
+
+---
+
+## Abschnitt 4 · Zugriff, Nachvollziehbarkeit, Datenschutz
+
+**Sprecher:** Person 4 (Analyse/BI)
+
+**Folie:**
+- Least Privilege, Ist: `b4c-job-sa` liest den Bucket nur · `b4c-workflow-sa` startet nur `b4c-wochenlauf` · Team: ansehen, abfragen, freigeben, nichts löschen
+- Lücke: Workflows Invoker → wer es hat, kann «Inhaber» angeben (R11) · beschlossen: nur Inhaber und Stellvertretung (○ Konten benennen)
+- ✓ seit 29.11.: Programmkonten schreiben nur noch im Dataset, nicht im ganzen Projekt
+- Nachweise: `freigabe_protokoll` (Rolle, Konto, Zeit, Menge) · `roh_*` mit `lauf_id` · `qualitaet_lauf` · `meta_bereinigung`
+- Datenschutz: synthetisch, keine Personendaten · einzige Spur: Konto im Protokoll · Region `europe-west6` (Zürich)
+- DSG/DSGVO: heute nicht einschlägig, im Echtbetrieb relevant · CLOUD Act: US-Anbieter, kein pauschaler Zugriff · «nach Vorlesung, nicht juristisch geprüft»
+- Betriebsausbau, nicht gebaut: Policy Tags, Row-Level Security, Pseudonymisierung
+
+**Quelle:** `05-governance.md` Abschnitt 4; `prototyp/ANLEITUNG.md` A, B2, D
+
+**Sprechtext:**
+
+> Ich arbeite mit den Ergebnissen, darum spreche ich über Zugriff und Nachvollziehbarkeit. Unser Grundsatz heisst Least Privilege: Jedes Konto bekommt nur, was es braucht. Der Job darf die Dateien im Bucket nur lesen. Das Workflow-Konto darf nur unseren einen Job starten. Teammitglieder können ansehen, abfragen und freigeben, aber nichts löschen.
+>
+> Eine Schwäche zeigen wir offen. Jede Person mit dem Recht, den Workflow aufzurufen, kann sich beim Freigeben als Inhaber ausgeben. Die Rolle ist nur eine Angabe. Beschlossen ist: Dieses Recht bekommen nur Inhaber und Stellvertretung, sobald ihre Konten feststehen. Schon umgesetzt ist etwas anderes: Unsere Programme dürfen nur noch in unserem Dataset schreiben, nicht mehr im ganzen Projekt.
+>
+> Nachvollziehbar ist schon vieles. Wer was wann freigegeben hat, steht im Freigabeprotokoll, mit Rolle und Konto. Mit welchen Daten gerechnet wurde, zeigt die Kopie der Rohdaten, die jeder Lauf mit seiner Nummer ablegt. Ganz fälschungssicher ist das Protokoll nicht, das nehmen wir für einen Prototyp in Kauf.
+>
+> Zum Datenschutz: Die Daten sind synthetisch, es gibt keine Personendaten. Die einzige Spur ist das Konto im Protokoll, und das brauchen wir als Nachweis. DSG und DSGVO sind deshalb heute nicht einschlägig, im Echtbetrieb aber relevant. Alle Fachdaten liegen in Zürich. Google ist ein US-Anbieter, darum ist der CLOUD Act relevant. Er verpflichtet bestimmte Anbieter zur Herausgabe, ist aber kein pauschaler Zugriff. Betroffen wären heute nur synthetische Zahlen. Diese Einordnung stammt aus der Vorlesung, juristisch geprüft haben wir sie nicht.
+
+**Wortzahl:** 235 Wörter · ca. 2.0 Minuten
+
+---
+
+## Abschnitt 5 · KI-gestütztes Red-Team-Review, Fallback, offene Entscheidung
+
+**Sprecher:** Person 5 (Projektleitung, Kontrolle)
+
+**Folie:**
+- Überschrift: «KI-gestütztes Red-Team-Review (simuliert)» · «kein Review eines realen Teams»
+- Prüfraster: 5 Säulen (Ownership, Policies, Quality & Trust, Transparency, Compliance) · Lineage, Explainability, Auditability
+- Ergebnis: 8 Befunde, 2 hoch · stark: Quality & Trust, Lineage · **am schwächsten: Ownership**
+- Stand 29.11.: 5 erledigt · 1 teilweise · 2 offen (Formel bewusst, Konten)
+- Befundtabelle mit Zeile «Durchgesehen von: ______» (aus `05-governance.md` §5.3)
+- Menschliche Verantwortung: System bestellt nie selbst · Inhaber übersteuert jede Menge · Rückfall: Bestellblatt von Hand
+- Offene Governance-Entscheidung: **Bestellformel (R13)**: ohne Vorwarnung oft 0, obwohl 280 Snacks pro Woche verkauft werden
+
+**Quelle:** `05-governance.md` Abschnitte 5, 6.1–6.3; `03-risiken.md` R13 und §2
+
+**Sprechtext:**
+
+> Ich übernehme die unabhängige Kontrolle. Ein anderes Team für ein Review hatten wir nicht. Darum haben wir das Review mit KI simuliert. Die KI hat in der Rolle eines externen Teams unser Konzept geprüft, entlang der fünf Säulen der Governance. Das ist kein Review durch ein echtes Team, und so steht es auch im Dokument. Die Befunde muss eine Person aus dem Team durchsehen und abzeichnen.
+>
+> Das Ergebnis: acht Befunde, zwei davon hoch. Prüfungen und Lineage sind stark. Am schwächsten ist Ownership, also die Frage, wer verbindlich entscheidet. Fünf Befunde haben wir schon behoben, darunter die zwei Lücken von Person 3. Offen bleiben zwei.
+>
+> Für jeden Fehlerfall haben wir eine Gegenmassnahme, einen Fallback und eine Rolle mit Stopp-Recht. Das System bestellt nie selbst. Jede Menge gibt ein Mensch frei, und der Inhaber kann jede Menge übersteuern. Fällt alles aus, gilt das Bestellblatt von Hand, wie vor dem Projekt.
+>
+> Eine Entscheidung verhindert heute einen verantwortbaren Einsatz: die Bestellformel. Sie deckt nur die Lücke zur Reserve, nicht den Absatz bis zur nächsten Lieferung. Ohne Vorwarnung schlägt sie oft null vor, obwohl pro Woche 280 Snacks verkauft werden. Und das Bestellblatt im Alarm nutzt dieselbe Formel, der Rückfall erbt also den Fehler. Entscheiden muss das der Inhaber.
+>
+> Unser Fazit: Der Prototyp ist technisch überwacht. Verantwortbar wird er erst, wenn der Inhaber Formel und Schwellen bestätigt. Vielen Dank.
+
+**Wortzahl:** 224 Wörter · ca. 1.9 Minuten
+
+---
+
+## Zusammenfassung Zeit
+
+| Abschnitt | Sprecher | Wörter | Minuten |
+|---|---|---|---|
+| Abschnitt 1 · Wer entscheidet? Unser Operating Model | Person 1 (Projektleitung) | 226 | 1.9 |
+| Abschnitt 2 · RACI und Schwellen: wer legt fest, wer entscheidet | Person 2 (Domänenexpertise) | 238 | 2.0 |
+| Abschnitt 3 · Rhythmus, Prüfungen, Monitoring, Eskalation | Person 3 (Data Engineering) | 215 | 1.8 |
+| Abschnitt 4 · Zugriff, Nachvollziehbarkeit, Datenschutz | Person 4 (Analyse/BI) | 235 | 2.0 |
+| Abschnitt 5 · KI-gestütztes Red-Team-Review, Fallback, offene Entscheidung | Person 5 (Projektleitung, Kontrolle) | 224 | 1.9 |
+| **Summe** | 5 Personen | **1138** | **9.5** |
+
+**1138 von höchstens 1200 Wörtern**, Reserve 62 Wörter (etwa 31 Sekunden) für Folienwechsel und Übergaben.
+
+Gezählt wird jedes Wort im Sprechtext (Zitatblock), Zahlen und Abkürzungen als je ein Wort. Minuten = Wörter ÷ 120.
+
+---
+
+## Erwartbare Fragen (nicht in den 1200 Wörtern)
+
+| Frage | Kurze Antwort |
 |---|---|
-| Warum dbt statt weiter Python? | Die Bereinigung läuft dort, wo die Daten liegen (BigQuery); jede Stufe ist eine Tabelle und einzeln prüfbar; dasselbe Werkzeug wie im Kurs. |
-| Woher wisst ihr, dass dbt dasselbe rechnet wie vorher? | Sternschema Zeile für Zeile verglichen (7 Tabellen, 186 Zeilen, identisch) und Abfrage 8: 4 Läufe mit Stichtag 9.11., pro Produkt 1 Ergebnis. |
-| Warum Dataplex nicht, wie im Tutorial? | Für 160 Zeilen prüfen die dbt-Tests dasselbe im selben Schritt, ohne zusätzlichen Dienst und ohne Warten. |
-| Was, wenn eine Prüfung zu streng ist? | Darum gibt es zwei Schweren: Nur FEHLER stoppt. Die neuen Prüfungen Q12–Q14 sind WARNUNG. |
-| Was kostet das? | Rappen pro Lauf; höchstens 1 GB pro Abfrage (Kostenbremse); Scheduler voraussichtlich gratis. |
-| Warum rechnet der Montagslauf mit dem 16.11.? | Die synthetischen Daten enden am 21.11. Im Betrieb wäre der Stichtag der heutige Montag; fehlt dann die Zählung, schliesst Q06 die Schranke, wie im Fehllauf gezeigt. |
-
----
-
-## Teil 1 · Kurzfassung (5 Kernaussagen)
-
-1. **Leitfrage:** «Wie viel soll ich pro Snack bestellen, und gibt es ein Warnsignal?» Zuerst kommt Q-01 (reicht die Ware bis Störungsende? → Reserve erhöhen, S6), dann Q-02 (wie viel fehlt bis zum Soll? → Bestellmenge).
-2. **Entscheidung:** Das System **rechnet und warnt automatisch**, **bereitet** Reserve und Menge **vor** und **bestellt nie selbst**. Jede Menge gibt ein Mensch frei: der Inhaber, sonst nach einer Frist die Stellvertretung. Antwortet niemand, wird nichts bestellt.
-3. **Warum nicht mehr Automatisierung:** Die Entscheidregel des Briefs (S6 nur, wenn 2 von 3 Vorwarnungen mindestens 7 Tage vorher kommen) lässt sich mit 2 Vorwarnungen nicht entscheiden. S6 verdoppelt das Soll, und eine falsche oder gefälschte Vorwarnung führt direkt zu Überbestand.
-4. **Umsetzung auf Google Cloud, läuft:** Cloud Storage → Cloud-Run-Job → BigQuery (Sternschema) → Workflow mit Qualitätsschranke, Freigabe, Fristen und Eskalation. Beide Fälle sind nachgewiesen: «niemand gibt frei» und «Inhaber gibt frei».
-5. **Grenzen:** Die Daten sind synthetisch. Gezeigt wird der Ablauf, nicht der Nutzen. Schwellen, Obergrenze und Bestellformel müssen mit dem Inhaber bestätigt werden.
-
----
-
-## Teil 2 · Folienplan
-
-| # | Folie | Inhalt (Stichpunkte) | Bild / Quelle | Sagen |
-|---|---|---|---|---|
-| 1 | **Titel** | «Bestell-Check B4C: automatisch warnen, menschlich bestellen» · Kleinklasse BI · Team · «Daten synthetisch» | – | – |
-| 2 | **Leitfrage und Entscheidung** | Leitfrage · Q-01 Rang 1 (Warnsignal, S6) · Q-02 Rang 2 (Menge, S2/S3) · Automation Decision in einem Satz | [`01-automation-decision.md`](01-automation-decision.md) Abschnitt 1 | «Q-01 zuerst: grösste Wirkung (im Modell 145 statt 0 verlorene Verkäufe), und dort kommt das Feedback zu spät.» |
-| 3 | **Automation Ladder** | 4 Stufen: Anzeigen · Empfehlen · Vorbereiten · Automatisieren, mit Beispiel pro Stufe (siehe Kasten unten) | [`01`](01-automation-decision.md) Abschnitte 2–3 | «Gerechnet und gewarnt wird automatisch, bestellt wird nie automatisch.» |
-| 4 | **Wann höher, wann zurück** | S6: höher erst bei ≥ 3 echten Vorwarnungen, erfüllter Entscheidregel und vom Inhaber bestätigten Schwellen · zurück bei falscher Vorwarnung oder Verderb > 3 % · Ampel grün/gelb/rot | [`01`](01-automation-decision.md) Abschnitt 3, Zeilen 4–6 | «Die Ladder ist nicht fest. Sie hat Bedingungen in beide Richtungen.» |
-| 5 | **Pipeline** | Diagramm (unten), Farben: blau automatisch, gelb vorbereitet, grün Mensch, rot Stopp | Mermaid unten → als Bild exportieren | «Jeder Kasten ist ein Google-Cloud-Dienst, jede Farbe eine Stufe der Ladder.» |
-| 6 | **Freigaben und Eskalation** | Tabelle Ampel × Phase · Inhaber bis 09:00 → Stellvertretung bis 11:00 → «nichts bestellt, Inhaber anrufen» · gelb und rot nur einzeln mit Zahl | [`02-konzept.md`](02-konzept.md) Abschnitte 6–7 | «Lieber nichts als falsch. Und wer gelb freigibt, muss die Zahl selbst hinschreiben, damit niemand durchklickt.» |
-| 7 | **Live-Demo / Nachweis** | Workflow-Grafik von 2 Läufen · Bestellentwurf mit Begründung · Freigabeprotokoll | Teil 3 unten (oder Screenshots) | «Das läuft in Zürich in Google Cloud, nicht nur auf Folien.» |
-| 8 | **Risiken und Rückfall** | Top 5 (Kasten unten) mit Gegenmassnahme · Rückfall: S4, Stellvertretung, Bestellblatt von Hand | [`03-risiken.md`](03-risiken.md) | «Das grösste Risiko ist eine falsche Vorwarnung. Deshalb ist S6 nur vorbereitet.» |
-| 9 | **Fazit und offen** | Annahme bestätigt (mit 3 Präzisierungen) · offen: Schwellen, Obergrenze, Bestellformel (R13), wer Stellvertretung ist · nächster Schritt: 4 Wochen echte Daten | [`README.md`](README.md) «Mit dem Inhaber zu bestätigen» | «Nächster Schritt ist kein Code, sondern 4 Wochen echte Erfassung und ein Gespräch mit dem Inhaber.» |
-
-Optional als Backup-Folie: **Befunde zur Vorleistung** (MVP SW09). Die Entscheidregel fehlte, Q-01 war nicht berechnet, Signale nutzten Daten nach dem Stichtag (S4 «dauerhaft aktiv» war die Folge). Quelle: [`README.md`](README.md).
-
-### Kasten Folie 3: Automation Ladder
-
-| Stufe | Was das System tut | Bei uns |
-|---|---|---|
-| 4 Automatisieren | handelt selbst, informiert | Daten laden, prüfen, Signale rechnen, Freigabe anfragen und eskalieren |
-| 3 Vorbereiten | fertiger Vorschlag, wartet auf Freigabe | **Reserve erhöhen (S6)**, **Bestellmenge (S2)**, Bestellmail-Entwurf |
-| 2 Empfehlen | schlägt vor, Mensch handelt | Nachfragen statt neu bestellen (S3), Reserve leicht erhöhen (S4), Soll prüfen (S1), Verderb (S5) |
-| 1 Anzeigen | zeigt nur | Lieferanten informieren |
-| – nicht automatisiert | – | **Bestellung senden** (nur Entwurf, `versendet = false`) |
-
-### Kasten Folie 5: Pipeline (Mermaid → Bild über [mermaid.live](https://mermaid.live), «Actions → PNG»)
-
-```mermaid
-flowchart LR
-    CSV[("Cloud Storage<br/>5 CSV, synthetisch")] --> L["Cloud Run Job · laden<br/>Bereinigung R1–R5<br/>Sternschema in BigQuery<br/>11 Qualitätsprüfungen"]
-    L --> Q{"Qualitäts-<br/>schranke"}
-    Q -- "FEHLER" --> X["Stopp<br/>kein Entwurf"]
-    Q -- "ok" --> E["Cloud Run Job · entwurf<br/>Reichweite (Q-01), S1–S6<br/>Menge (Q-02), Ampel, Obergrenze"]
-    E --> FI["Freigabe Inhaber<br/>Frist"]
-    FI -- "keine Antwort" --> FS["Freigabe Stellvertretung<br/>Frist"]
-    FS -- "keine Antwort" --> K["nichts bestellt<br/>Inhaber anrufen"]
-    FI -- "Antwort" --> V["Cloud Run Job · freigabe<br/>Rolle, Ampel, Obergrenze prüfen"]
-    FS -- "Antwort" --> V
-    K --> V
-    V --> B[("BigQuery<br/>Freigabeprotokoll<br/>Bestellmail-Entwurf")]
-    B --> H["Mensch sendet<br/>die Bestellung"]
-
-    classDef auto fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
-    classDef prep fill:#fef3c7,stroke:#b45309,color:#0f172a
-    classDef human fill:#dcfce7,stroke:#15803d,color:#0f172a
-    classDef stop fill:#fee2e2,stroke:#b91c1c,color:#0f172a
-    class CSV,L,Q,B auto
-    class E,V prep
-    class FI,FS,H human
-    class X,K stop
-```
-Untertitel: Gesteuert von **Google Workflows** (`b4c-bestellcheck`) · Region Zürich · Start im Prototyp von Hand. Geplant sind Montag 07:30 per Cloud Scheduler und Alarm-Mails per Cloud Monitoring.
-
-### Kasten Folie 8: Top-5-Risiken
-
-| Risiko | Folge | Gegenmassnahme im Prototyp |
-|---|---|---|
-| Falsche oder gefälschte Vorwarnung | S6 verdoppelt das Soll → Überbestand, Verderb | S6 nur vorbereitet, gelb, Einzelfreigabe, Obergrenze; Kanal und Vorlauf in der Begründung |
-| Vorwarnung zu spät (< 7 Tage) | Reserve kommt nicht rechtzeitig | Ampel rot, nur der Inhaber gibt frei |
-| Freigabe aus Gewohnheit («durchklicken») | Fehler gehen ungeprüft durch | Gelb und rot nur einzeln mit selbst geschriebener Zahl (getestet) |
-| Unbefugte Freigabe | Bestellung ohne Verantwortung | Senden nur mit Google-Recht, Konto im Protokoll, rot nie durch die Stellvertretung |
-| Bestellformel deckt nur die Lücke zur Reserve (R13) | zu wenig bestellt | offen, mit dem Inhaber klären; deshalb bleibt die Menge auf «vorbereiten» |
-
----
-
-## Teil 3 · Live-Demo (2 Minuten)
-
-**Sicher:** die zwei fertigen Läufe zeigen. **Mutig:** zu Beginn der Präsentation einen neuen Lauf starten ([`NUTZUNG.md`](NUTZUNG.md) B) und bei Folie 7 live freigeben.
-
-1. **Workflows → b4c-bestellcheck → Ausführungen** → Lauf `9acdbe36…` → Grafik. Den Weg zeigen: laden → schranke → entwurf → frage_inhaber → freigabe_verbuchen.
-2. Lauf `7a261da2…` → Grafik. Den anderen Weg zeigen: frage_inhaber → Stellvertretung → **eskalation_keine_freigabe**.
-3. **BigQuery**, Abfrage 3 aus [`prototyp/abfragen.sql`](prototyp/abfragen.sql): Entwurf mit Menge, Ampel «Freigabe nötig» und Begründung («Reichweite 1.0 Wo. < Ziel 1.5 → reicht NICHT bis Störungsende»).
-4. **BigQuery**, Abfrage 4: Lauf 1 viermal «keine Freigabe bis Frist» mit Folge «nichts bestellt, Inhaber anrufen», Lauf 2 viermal «freigegeben», mit Rolle, Konto und Uhrzeit.
-5. Optional Abfrage 5: Bestellmail-Entwurf, `versendet = false`.
-
-**Fallback-Screenshots** (falls WLAN oder Login versagt) sind fertig: Backup-Folien 12–14 in `B4C_Woche10_v2.pptx`. Sie zeigen die Liste der Läufe, die Qualitätsschranke, die Workflow-Grafik beider Läufe, das Dataset mit dem Sternschema, Abfrage 1 und Abfrage 4. Aufgenommen am 15.11.2026, Bilddateien in `praesentation/screenshots/`. Abfrage 3 gibt es nur live; den Entwurf zeigt Folie 7.
-
----
-
-## Teil 4 · Zahlen zum Zitieren (synthetisch, Stichtag 9.11.2026)
-
-| Produkt | Plan-Absatz/Woche | Bestand + unterwegs | Reichweite | Ziel bei Störung | Vorschlag | Ampel |
-|---|---|---|---|---|---|---|
-| Muesliriegel | 80 | 63 + 27 | 1.1 Wo. | 1.5 Wo. | 30 | gelb |
-| Cookies | 70 | 39 + 26 | 0.9 Wo. | 1.5 Wo. | 40 | gelb |
-| Chips | 70 | 46 + 26 | 1.0 Wo. | 1.5 Wo. | 33 | gelb |
-| Nüsse | 60 | 33 + 15 | 0.8 Wo. | 1.5 Wo. | 42 | gelb |
-
-- **Warnsignal:** Vorwarnung VW-01 kam am 2.11. per Mail, 14 Tage Vorlauf, Störung vom 16. bis 21.11. mit 50 % Liefermenge. Die Reichweite reicht bei keinem Produkt bis Störungsende.
-- **Entscheidregel:** «zu wenig Fälle» (1 von 1 rechtzeitig, nötig 2 von 3), darum S6 vorbereiten statt automatisieren.
-- **Qualitätsschranke:** 8 Prüfungen OK, 3 Warnungen, 0 Fehler. Die Schranke war also offen.
-- **Mengen wie im MVP:** am 16.11. 50 / 23 / 38 / 26. Mit dem MVP vergleichbar, weil dieselbe Formel gilt.
-- **Aufwand in Google Cloud:** 1 Bucket, 1 Dataset mit 18 Tabellen, 1 Job, 1 Workflow, 2 Service-Accounts. Kosten: Rappen pro Lauf (nicht gemessen).
-
----
-
-## Teil 5 · Erwartbare Fragen
-
-| Frage | Antwort |
-|---|---|
-| Warum kein Agent? | Jeder Schritt ist fest, und das System wählt keine Werkzeuge selbst. Ein Agent bringt hier Risiko ohne Nutzen. Deshalb ist es ein Workflow mit menschlicher Freigabe. |
-| Warum kein Sprachmodell? | Es gibt nur 2 Vorwarnungen und keine Mailtexte, und das Erfassen dauert 10 Minuten pro Woche. Als Ausbaustufe beschrieben: «Das Modell liest, die Regel entscheidet.» |
-| Warum ein Sternschema mit 5 Faktentabellen? | Jede Quelle hat eine eigene Körnung (Tag, Montag, Lieferschein, Woche, Ereignis). Die Dimensionen Produkt und Datum sind gemeinsam. Das heisst Faktenkonstellation und ist aus SW09 übernommen. |
-| Was, wenn der Inhaber nicht antwortet? | Nach der Frist geht die Anfrage an die Stellvertretung. Rote Zeilen darf sie nur in der Rückfallmenge freigeben. Antwortet auch sie nicht, wird nichts bestellt. Das zeigt Lauf 1. |
-| Was, wenn die Daten falsch sind? | 11 Prüfungen. Bei FEHLER stoppt die Schranke den Lauf, und es entsteht kein Entwurf. Fehlender Bestand gilt als «geschätzt» und gibt Gelb, ein fehlender Tag als «fehlt», nicht als 0. |
-| Bringt das etwas? | Mit synthetischen Daten nicht belegbar. Geprüft wird das in 4 Wochen mit echter Erfassung (H1–H3 aus dem Brief). |
-| Wann bestellt das System selbst? | Bei grün frühestens nach 8 Wochen echter Daten, wenn ≥ 90 % der Freigaben unverändert waren und es einen Bestellkanal mit Bestätigung gibt. Bei S6 nie ohne Mensch. |
+| Ist ein Review mit KI überhaupt ein Review? | Es ersetzt das fehlende andere Team und ist als simuliert gekennzeichnet. Jeder Befund verweist auf eine Datei im Ordner und lässt sich nachprüfen. Ein echtes Review durch ein anderes Team wäre besser. Darum muss eine Person die Befunde abzeichnen. |
+| Warum ist der Inhaber fast überall A? | Er ist bei B4C Data Owner und KPI Owner, und in einem Kleinbetrieb gibt es niemanden darüber. Den Engpass haben wir erkannt (Befund B6) und eine Stellvertretung festgelegt: die Schichtleitung an der Theke. |
+| Habt ihr die Rechte angepasst? | Teilweise. Seit 29.11. schreiben die Programmkonten nur noch im Dataset, ein Testlauf danach war erfolgreich. Workflows Invoker nur für Inhaber und Stellvertretung ist beschlossen und wird umgesetzt, sobald deren Konten feststehen (`05-governance.md` §4.2). |
+| Gilt das DSG wirklich nicht? | Für die Fachdaten nicht, sie sind synthetisch. Das Konto im Protokoll ist eine Personenangabe und bleibt bewusst als Nachweis drin. Juristisch geprüft ist das nicht; vor einem Echtbetrieb wird es neu beurteilt. |
+| Warum die Bestellformel und nicht die Schwellen als offene Entscheidung? | Die meisten Schwellen erzeugen nur Hinweise und lassen sich im 4-Wochen-Test auswerten. Die Formel bestimmt direkt jede Menge, auch im Rückfall von Hand. |
+| Wo bleibt die AI Governance? | Wir haben kein Modell, darum entfallen Model Owner, Bias und Drift. Im Ausblick könnte `gemini-3.8-flash` über die BigQuery-Verbindung `vertex-ai` Vorwarnungs-Mails lesen. Dann gilt: Das Modell liest, die Regel entscheidet. Vorher bräuchte es einen Model Owner und eine Stichprobe (`05-governance.md` §6.4). |

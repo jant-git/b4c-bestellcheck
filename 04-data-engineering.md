@@ -142,14 +142,14 @@ Alle Läufe in Console → Workflows → b4c-bestellcheck → Ausführungen.
 - **Pro Lauf:** ein paar Rappen. BigQuery rechnet pro gelesener Tabelle mindestens 10 MB ab; ein Lauf mit rund 30 Abfragen bleibt deutlich unter 1 GB. Die ersten 1 TiB Abfragen pro Monat sind bei BigQuery gratis.
 - **Kostenbremse:** keine einzelne dbt-Abfrage über 1 GB (`profiles.yml`).
 - **Zeitplan:** 1 Lauf pro Woche. Cloud Scheduler: 3 Jobs pro Rechnungskonto gratis (Stand unserer Recherche).
-- **Alarm:** Google verrechnet Alarmrichtlinien pro Bedingung (nach unserem Stand etwa 0.10 USD pro Bedingung und Monat; auf der Preisseite nicht bestätigt). Unsere Richtlinie hat 2 Bedingungen.
+- **Alarm:** Google verrechnet Alarmrichtlinien pro Bedingung (nach unserem Stand etwa 0.10 USD pro Bedingung und Monat; auf der Preisseite nicht bestätigt). Der Fehlschlag-Alarm hat 2 Bedingungen, der Hinweis-Alarm (seit 29.11.2026) 1.
 - **Bau des Containers:** ein paar Minuten Cloud Build pro Änderung.
 
 ## 8 Grenzen und bewusst weggelassen
 
 - **Zwei Fassungen der Bereinigung:** Lokal (ohne Cloud, für die Tests) rechnet noch `bereinigen.py`, in der Cloud dbt. Dass beide dasselbe ergeben, zeigt Abfrage 8. Zwei Schwellen stehen deshalb doppelt: 15:00 Uhr (S1) und 90 % (vollständig), in `regeln.py` und im SQL.
-- **Die Rohdaten wachsen** um rund 160 Zeilen pro Lauf. Für ein Semester egal, im Betrieb würde man alte Kopien nach 13 Monaten löschen lassen (6-Monats-Rückblick IR-06 plus Reserve).
-- **Nur der Fehlschlag-Alarm ist angelegt.** Die Hinweis-Mail «Freigabe nötig» (`alarm-hinweis.yaml`) bleibt beschrieben; die Hinweise stehen im Log.
+- **Die Rohdaten wachsen** um rund 160 Zeilen pro Lauf. Für ein Semester egal. Regel seit 29.11.2026: alte Kopien nach 13 Monaten von Hand löschen (6-Monats-Rückblick IR-06 plus Reserve, 05-governance.md).
+- **Beide Alarme sind angelegt:** Fehlschlag seit SW11, Hinweis «Freigabe nötig» und Eskalation (`alarm-hinweis.yaml`) seit 29.11.2026.
 - **Bewusst nicht:** Dataplex-Scans (dbt-Tests prüfen dasselbe im selben Schritt), Lineage-Graph von Google (kostet pro Stunde und hält nur 30 Tage; den Nachweis liefert die Rohdaten-Kopie), eigene Konten pro Dienst, Dashboard und Prognosemodell (vom Brief ausgeschlossen).
 - **Ausblick, nicht gebaut:** Erfassung per Formular mit Auswahlliste statt CSV würde R1 und R2 an der Quelle verhindern. Echte Verkaufszahlen aus der Kasse würden die Annahme 80/70/70/60 ersetzen.
 

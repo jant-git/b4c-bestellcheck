@@ -11,6 +11,7 @@
 
 - **Abgleich und Nachweis:** [`06-kapitel-1-2.md`](06-kapitel-1-2.md): Kapitel 1 und 2 Baustein für Baustein neben B4C, die dbt-Begriffe am eigenen Projekt, warum kein Dataplex-Scan, Ablauf der Präsentation.
 - **Folien (Präsentation 02.12.2026):** [`praesentation/B4C Kapitel 1+2 2026-12-02.pptx`](praesentation/): 9 Folien und 2 im Anhang, gleicher Stil wie Governance. Sie stellen unser Projekt entlang der Daten vor, die Abweichungen vom Kurs stehen gebündelt auf einer Folie. Sprechtext in den Notizen (zusammen etwa 6½ Minuten).
+- **Begleitskript fürs Team:** [`praesentation/B4C Kapitel 1+2 Begleitskript 2026-12-02.pdf`](praesentation/): 4 A4-Seiten, kurze Einführung ins Thema, jede Folie mit Erklärung, mögliche Fragen mit Antworten. Ergänzung zur Präsentation, nicht zum Vorlesen.
 - **Nachweis:** Am 30.11.2026 um 07:30 hat der Zeitplan den Lauf `3f7f55d7…` zum ersten Mal von selbst gestartet: 0 FEHLER, gleicher Entwurf wie die Läufe davor.
 
 ## Governance (29.11.2026)

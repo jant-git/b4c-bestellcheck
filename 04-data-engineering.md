@@ -116,7 +116,7 @@ Kann dbt eine Tabelle gar nicht bauen (z. B. Text, wo eine Zahl stehen muss), z�
 
 Mit synthetischen Daten ist der Stichtag des Zeitplans fest der 16.11.2026 (letzter Montag der Daten). Im Betrieb wäre es der heutige Montag.
 
-## 6 Nachweis (23.11.2026)
+## 6 Nachweis (23.11.2026, ergänzt 30.11.2026)
 
 Alle Läufe in Console → Workflows → b4c-bestellcheck → Ausführungen.
 
@@ -127,6 +127,7 @@ Alle Läufe in Console → Workflows → b4c-bestellcheck → Ausführungen.
 | `7da3cd66…` | 11:03 | derselbe Lauf nochmals | **Erfolgreich**, identisches Ergebnis |
 | `27260af6…` | 11:12 | absichtlich Stichtag 23.11. (keine Zählung) | **Schranke zu:** «FEHLER in: Q06». Kein Entwurf, Alarm-Mail ausgelöst |
 | `abb87b2c…` | 11:14 | vom Cloud Scheduler gestartet (einmal von Hand ausgelöst, um den Weg zu testen) | Stichtag 16.11. ohne Eingabe, wartet auf die Freigabe wie ein normaler Montagslauf |
+| `3f7f55d7…` | 30.11. 07:30 | **erster Lauf, den der Zeitplan von selbst gestartet hat**, ohne dass jemand zusah | **Erfolgreich.** 0 FEHLER, 11 OK, 3 WARNUNG (Q08, Q10, Q11). Entwurf 38/23/50/26, alle «Freigabe nötig», gleich wie die 3 Läufe davor mit Stichtag 16.11. Niemand hat freigegeben: um 11:01 «nichts bestellt, Inhaber anrufen» (06-kapitel-1-2.md §7) |
 
 **Gleiche Zahlen wie vor dem Umbau:**
 - **Sternschema:** Alle 7 Tabellen aus dbt sind Zeile für Zeile und Spalte für Spalte identisch mit der Python-Fassung aus SW10 (186 Zeilen).
@@ -164,7 +165,7 @@ Kurz und in eigenen Worten. Die Fragen sind solche, die in der Kleinklasse komme
 |---|---|
 | Was hat es gekostet? | Rappen pro Lauf; Kostenbremse 1 GB pro Abfrage (Abschnitt 7). |
 | Was ist das grösste Risiko? | Zwei Fassungen der Bereinigung (lokal Python, Cloud SQL). Abgesichert durch den Zahlenvergleich (Abfrage 8). |
-| Was ist fertig, was offen? | Fertig: Abschnitte 3–5, Nachweis in Abschnitt 6. Offen: Hinweis-Mail, Ablaufdatum der Rohdaten, echte Daten. |
+| Was ist fertig, was offen? | Fertig: Abschnitte 3–5, Nachweis in Abschnitt 6. Seit 29.11. auch die Hinweis-Mail und die Aufbewahrung der Rohdaten (13 Monate, Abschnitt 8). Offen: echte Daten. |
 
 **Zeigen:** Workflow-Grafik eines Laufs (Console → Workflows → b4c-bestellcheck → Ausführungen), Cloud Scheduler.
 

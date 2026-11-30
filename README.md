@@ -5,7 +5,15 @@
 > Q-02 (Rang 2): Wie viel fehlt bis zum Soll? → **Menge** (S2, S3)
 > **Alle Daten sind synthetisch** (MVP SW09, Startwert 8). Gezeigt wird der Ablauf, nicht der Nutzen.
 
-## Diese Woche: Governance
+## Diese Woche: Kapitel 1 + 2 auf B4C
+
+**Auftrag:** Kapitel 1 und 2 der GCP-Lektionen (mit Exkurs dbt) auf dem eigenen Projekt umsetzen. Kapitel 3–5 sind optional und bewusst weggelassen. In Google Cloud kam nichts dazu: Alle Bausteine laufen seit SW11.
+
+- **Abgleich und Nachweis:** [`06-kapitel-1-2.md`](06-kapitel-1-2.md): Kapitel 1 und 2 Baustein für Baustein neben B4C, die dbt-Begriffe am eigenen Projekt, warum kein Dataplex-Scan, Ablauf der Präsentation.
+- **Folien (Präsentation 02.12.2026):** [`praesentation/B4C Kapitel 1+2 2026-12-02.pptx`](praesentation/): 9 Folien und 2 im Anhang, gleicher Stil wie Governance. Sie stellen unser Projekt entlang der Daten vor, die Abweichungen vom Kurs stehen gebündelt auf einer Folie. Sprechtext in den Notizen (zusammen etwa 6½ Minuten).
+- **Nachweis:** Am 30.11.2026 um 07:30 hat der Zeitplan den Lauf `3f7f55d7…` zum ersten Mal von selbst gestartet: 0 FEHLER, gleicher Entwurf wie die Läufe davor.
+
+## Governance (29.11.2026)
 
 **Auftrag:** Operations- und Governance-Konzept mit Monitoring und Verantwortlichkeiten (Episode 22, BI & AI Governance). Das Konzept baut auf dem Prototyp auf. In Google Cloud kamen am 29.11.2026 nur drei kleine Änderungen dazu: die Hinweis-Mail «Freigabe nötig», ein klarerer Alarmtext und Schreibrecht der Programme nur noch auf dem Dataset.
 
@@ -26,6 +34,7 @@
 | **den Ablauf im Detail** | [`02-konzept.md`](02-konzept.md): Diagramm, Eingaben IR-01–07, Regeln, Dienste, Freigaben, Eskalationen |
 | **die Risiken** | [`03-risiken.md`](03-risiken.md): 17 Risiken mit Erkennung, Gegenmassnahme, Rückfall |
 | **die Data-Engineering-Ergänzung (SW11)** | [`04-data-engineering.md`](04-data-engineering.md): dbt, 14 Prüfungen, Zeitplan, Alarm, Nachweis, Kästen pro Rolle |
+| **Kapitel 1 + 2 neben B4C sehen** | [`06-kapitel-1-2.md`](06-kapitel-1-2.md): Abgleich, dbt-Begriffe, Dataplex-Begründung, Nachweis 30.11. |
 | **den Prototyp vorführen** | [`SHOWCASE.md`](SHOWCASE.md): Lauf starten, Entwurf ansehen, freigeben |
 | **den Prototyp selbst nutzen** | [`NUTZUNG.md`](NUTZUNG.md): Konsole, Lauf starten, freigeben, ausprobieren |
 | **in Google Cloud aufbauen oder aufräumen** | [`prototyp/ANLEITUNG.md`](prototyp/ANLEITUNG.md) (nur wer das Projekt verwaltet) |
@@ -41,12 +50,14 @@ Verantwortet wird das Produkt vom Inhaber (A in 6 von 7 RACI-Zeilen). Verantwort
 kleinklasse-automation/
 ├── README.md                    ← du bist hier
 ├── PRAESENTATION.md             Vortrag Governance: Besetzung, Sprechtext, Wortzahl, Fragen
-├── praesentation/               Folien Governance (.pptx, Sprechtext in den Notizen)
+├── praesentation/               Folien Governance (29.11.) und Kapitel 1+2 (02.12.), Sprechtext in den Notizen;
+│                                folien-kapitel-1-2.js erzeugt das Deck Kapitel 1+2 (Anleitung im Kopf der Datei)
 ├── 05-governance.md             Governance-Konzept: Operating Model, RACI, Monitoring, Zugriff, Review, Fallback
 ├── 01-automation-decision.md    Deliverable 1: Automation Decision
 ├── 02-konzept.md                Deliverable 2: Workflow-Konzept
 ├── 03-risiken.md                Deliverable 3: Fehlentscheidungen, Missbrauch, Rückfall
 ├── 04-data-engineering.md       SW11: Transformation, Prüfungen, Wiederholbarkeit (für alle Rollen)
+├── 06-kapitel-1-2.md            Kapitel 1 + 2 neben B4C: Abgleich, dbt-Begriffe, kein Dataplex, Nachweis 30.11.
 ├── NUTZUNG.md                   Anleitung für das Team
 ├── SHOWCASE.md                  Vorführen: Lauf starten, freigeben, Ergebnis zeigen
 ├── prototyp/                    Deliverable 4: Mini-Prototyp auf Google Cloud
@@ -79,7 +90,7 @@ Projekt `b4c-bestellcheck-hs26`, Region Zürich (`europe-west6`), Education-Guth
 - Alarmrichtlinien `b4c-bestellcheck fehlgeschlagen` (SW11) und `b4c-bestellcheck Freigabe oder Eskalation` (29.11.), ein E-Mail-Kanal
 - Service-Accounts `b4c-job-sa` und `b4c-workflow-sa`, Schreibrecht seit 29.11. nur auf dem Dataset; Rechte und Bewertung in [`05-governance.md`](05-governance.md) §4.1
 
-**Nachweise:** Freigabe und Eskalation (SW10, 14.11.2026) mit den Läufen `7a261da2…` (niemand gibt frei → nichts bestellt) und `9acdbe36…` (Inhaber gibt frei, Konto protokolliert). Prüfungen, Schranke, Alarm und Zeitplan (SW11, 23.11.2026) in [`04-data-engineering.md`](04-data-engineering.md) §6.
+**Nachweise:** Freigabe und Eskalation (SW10, 14.11.2026) mit den Läufen `7a261da2…` (niemand gibt frei → nichts bestellt) und `9acdbe36…` (Inhaber gibt frei, Konto protokolliert). Prüfungen, Schranke, Alarm und Zeitplan (SW11, 23.11.2026) in [`04-data-engineering.md`](04-data-engineering.md) §6. Erster Lauf, den der Zeitplan von selbst gestartet hat (30.11.2026, `3f7f55d7…`), in [`06-kapitel-1-2.md`](06-kapitel-1-2.md) §7.
 
 ## Befunde
 **Zur Vorleistung (MVP SW09):**
